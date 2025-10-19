@@ -1,0 +1,28 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    # Healthcheck: consider Redis "healthy" only after it answers PING with PONG
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -h 127.0.0.1 ping | grep 'PONG' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      BOT_TOKEN: 8050759027:AAFDF6ohPpcita809dO0LfE45BdeXPWo1aQ
+    # Replace with your actual start command/binary
+    command: ["./app"]
+    ports:
+      - "8080:8080"
+
